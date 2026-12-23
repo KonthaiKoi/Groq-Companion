@@ -86,10 +86,14 @@ jobs:
         shell: bash
         run: python3 .github/scripts/echomate-0.6.0-quality.py
 
+      - name: Apply EchoMate 0.7.0 harvesting and follow improvements
+        shell: bash
+        run: python3 .github/scripts/echomate-0.7.0-quality.py
+
       - name: Upload patched source snapshot for review
         uses: actions/upload-artifact@v4
         with:
-          name: echomate-0.6.0-source
+          name: echomate-0.7.0-source
           path: EchoMate/
           if-no-files-found: error
           retention-days: 14
@@ -109,9 +113,9 @@ jobs:
           assert len(java_files) >= 30, f"unexpectedly small source tree: {len(java_files)} Java files"
           build = (root / "build.gradle").read_text(encoding="utf-8")
           assert "1.20.1" in build and "47.3.0" in build and "JavaLanguageVersion.of(17)" in build
-          assert "version = '0.6.0'" in build
+          assert "version = '0.7.0'" in build
           mods = (root / "src/main/resources/META-INF/mods.toml").read_text(encoding="utf-8")
-          assert 'modId="echomate"' in mods and 'version="0.6.0"' in mods
+          assert 'modId="echomate"' in mods and 'version="0.7.0"' in mods
           print(f"Pre-build verification passed: {len(java_files)} Java files, {len(en)} matched localization keys")
           PY
 
@@ -134,15 +138,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.6.0.jar | grep -q 'dev/echomate/EchoMate.class'
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.6.0.jar | grep -q 'assets/echomate/lang/th_th.json'
-          ls -lh EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
+          test -s EchoMate/build/libs/echomate-1.20.1-0.7.0.jar
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.7.0.jar | grep -q 'dev/echomate/EchoMate.class'
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.7.0.jar | grep -q 'assets/echomate/lang/th_th.json'
+          ls -lh EchoMate/build/libs/echomate-1.20.1-0.7.0.jar
 
       - name: Upload compiled mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: echomate-forge-1.20.1-0.6.0
-          path: EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
+          name: echomate-forge-1.20.1-0.7.0
+          path: EchoMate/build/libs/echomate-1.20.1-0.7.0.jar
           if-no-files-found: error
           retention-days: 30
