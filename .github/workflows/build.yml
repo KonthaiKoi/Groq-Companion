@@ -40,7 +40,7 @@ jobs:
           if old not in code:
               raise SystemExit(f"Expected compiler-error declaration not found in {source}")
           code = code.replace(old, new, 1)
-          code = code.replace("p[0]", "itemParts[0]").replace("p[1]", "itemParts[1]")
+          code = code.replace("p[0]", "itemParts[0]").replace("p[1]", "itemParts[1]").replace("p.length", "itemParts.length")
           source.write_text(code, encoding="utf-8")
           PY
 
