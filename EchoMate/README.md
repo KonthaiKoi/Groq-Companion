@@ -1,20 +1,26 @@
-# EchoMate (Forge 1.20.1)
+# EchoMate 0.5.0 — Smart Companion
 
-This directory is reserved for the EchoMate mod project. The original Groq Companion project remains at the repository root and is not modified.
+Minecraft Forge **1.20.1** · Forge **47.3.0** · Java **17** · modid `echomate`
 
-## Source import status
+รุ่นนี้เพิ่มความสามารถในการแก้ปัญหาหน้างานและความอยู่รอดของคู่หู โดยคู่หูยังเป็น `PathfinderMob` ที่เซิร์ฟเวอร์ควบคุม ไม่ใช่ ServerPlayer ที่ล็อกอินจริง
 
-The EchoMate 0.4.0 source archive has not yet been imported into this repository. Do not run a release build until the complete project files (including `build.gradle`, `settings.gradle`, `gradle.properties`, and `src/main`) are present in this directory.
+## เพิ่มใน 0.5.0
+- **Smart Tree Harvesting:** เมื่อลำต้นถูกใบไม้ธรรมชาติบัง จะ ray-test หาใบไม้ที่เป็นสิ่งกีดขวางจริง เคลียร์เท่าที่จำเป็น (สูงสุด 8 ใบต่อเป้าหมาย) แล้วกลับไปตัดลำต้น
+- **Auto Terrain Rescue:** เมื่อคู่หูติดอยู่ต่ำกว่าเจ้าของ จะต่อเสาด้วยบล็อกหากทำได้อย่างปลอดภัย ถ้าไม่มีบล็อกจะหันไปทางเจ้าของและขุดบันไดขึ้นด้วยมือ
+- **Survival:** เพิ่มการอดตายตาม Difficulty; อาหารที่ให้เอฟเฟกต์บวกอย่างเดียวกินอัตโนมัติได้ รวมถึงอาหารม็อดที่ทำตาม FoodProperties; เอฟเฟกต์สถานะถูกบันทึกและแสดงในแท็บ AI
+- **Dimension Follow:** แยกสวิตช์ตามข้ามมิติจาก catch-up ปกติ และตรวจตำแหน่งปลอดภัยก่อนสร้างคู่หูใกล้เจ้าของ
+- **Modded Hostiles:** ตรวจม็อบที่ใช้ MobCategory.MONSTER แม้ไม่ได้สืบทอด Monster; ไม่เลือก NeutralMob, สัตว์เลี้ยง, ชาวบ้าน หรือผู้เล่นเป็นเป้าหมายอัตโนมัติ
+- **AI GUI:** เพิ่มแท็บที่ 8 สำหรับตั้งค่า Smart Tree, Auto Terrain Rescue, Dimension Follow และ Modded Hostiles พร้อมแสดงเอฟเฟกต์สถานะ
 
-Expected layout:
+## ระบบเดิม
+โหมด Follow/Stay/Wander/Guard, กระเป๋า 36 ช่อง, อุปกรณ์, เก็บของ, ตัดไม้, ขุดแร่/ดิน/ทราย, บันไดขึ้นลง, เสา/สะพาน, ฟาร์ม, คราฟต์, เตาหลอม, ตกปลา, แลกของ, ซ่อมทั่ง, เอนชานต์, คิวงาน, Blueprint และ Field Log
 
-```
-EchoMate/
-  build.gradle
-  settings.gradle
-  gradle.properties
-  src/main/java/
-  src/main/resources/
-```
+## ข้อจำกัด
+1. คู่หูยังเป็น Mob ไม่ใช่ ServerPlayer จึงไม่สามารถรับประกัน Advancement, สถิติ, สิทธิ์ หรืออีเวนต์ที่ต้องใช้ผู้เล่นจริงได้ทุกอย่าง
+2. ม็อบม็อดจะถูกจัดเป็นศัตรูอัตโนมัติเฉพาะตัวที่ลงทะเบียน MobCategory.MONSTER และไม่ใช่ NeutralMob; ม็อดที่ใช้หมวดอื่นต้องมี adapter
+3. การใช้ไอเทมม็อดขึ้นกับ API/ระบบมาตรฐานของไอเทมนั้น ไม่สามารถเปิดใช้ความสามารถพิเศษของไอเทมทุกชนิดโดยอัตโนมัติ
+4. การตามข้ามมิติเป็นการย้าย/สร้างคู่หูใกล้เจ้าของ ไม่ใช่การเดินผ่าน Portal จริง และบางมิติอาจปิดกั้น Entity
+5. Build ผ่านไม่ได้แปลว่าทดสอบ gameplay แล้ว ต้องทดสอบ Singleplayer และ Dedicated Server โดยเฉพาะมิติและ Entity จากม็อด
 
-The build workflow is configured separately at `.github/workflows/echomate-build.yml`.
+## Build
+JDK 17 + Gradle 8.8: `gradle clean build --no-daemon`
