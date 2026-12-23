@@ -34,14 +34,6 @@ jobs:
           test -d EchoMate/src/main/java
           test -d EchoMate/src/main/resources
 
-      - name: Upload restored source snapshot for engineering review
-        uses: actions/upload-artifact@v4
-        with:
-          name: echomate-source-review
-          path: EchoMate/
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Apply Minecraft 1.20.1 API compile fixes
         shell: bash
         run: |
@@ -79,11 +71,23 @@ jobs:
               "List<ItemStack> caught = table.getRandomItems(context);",
               "List<ItemStack> caught = table.getRandomItems(params);",
           )
-          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.4.1'")
+          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.5.0'")
           mods = root / "src/main/resources/META-INF/mods.toml"
-          replace_once(mods, 'version="0.4.0"', 'version="0.4.1"')
-          print("Applied/verified 1.20.1 API fixes; project version 0.4.1")
+          replace_once(mods, 'version="0.4.0"', 'version="0.5.0"')
+          print("Applied/verified 1.20.1 API fixes; project version 0.5.0")
           PY
+
+      - name: Apply EchoMate 0.5.0 smart companion upgrades
+        shell: bash
+        run: python3 .github/scripts/echomate-0.5.0-upgrade.py
+
+      - name: Upload patched source snapshot for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: echomate-0.5.0-source
+          path: EchoMate/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Verify project metadata and localization
         shell: bash
@@ -100,9 +104,9 @@ jobs:
           assert len(java_files) >= 30, f"unexpectedly small source tree: {len(java_files)} Java files"
           build = (root / "build.gradle").read_text(encoding="utf-8")
           assert "1.20.1" in build and "47.3.0" in build and "JavaLanguageVersion.of(17)" in build
-          assert "version = '0.4.1'" in build
+          assert "version = '0.5.0'" in build
           mods = (root / "src/main/resources/META-INF/mods.toml").read_text(encoding="utf-8")
-          assert 'modId="echomate"' in mods and 'version="0.4.1"' in mods
+          assert 'modId="echomate"' in mods and 'version="0.5.0"' in mods
           print(f"Pre-build verification passed: {len(java_files)} Java files, {len(en)} matched localization keys")
           PY
 
@@ -125,15 +129,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s EchoMate/build/libs/echomate-1.20.1-0.4.1.jar
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.4.1.jar | grep -q 'dev/echomate/EchoMate.class'
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.4.1.jar | grep -q 'assets/echomate/lang/th_th.json'
-          ls -lh EchoMate/build/libs/echomate-1.20.1-0.4.1.jar
+          test -s EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.5.0.jar | grep -q 'dev/echomate/EchoMate.class'
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.5.0.jar | grep -q 'assets/echomate/lang/th_th.json'
+          ls -lh EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
 
       - name: Upload compiled mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: echomate-forge-1.20.1-0.4.1
-          path: EchoMate/build/libs/echomate-1.20.1-0.4.1.jar
+          name: echomate-forge-1.20.1-0.5.0
+          path: EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
           if-no-files-found: error
           retention-days: 30
