@@ -30,6 +30,43 @@ with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
             raise SystemExit(f"Cannot read source entry: {member.name}")
         target.write_bytes(source.read())
 
+
+# Apply compile fixes identified by the first Forge/Java compiler pass.
+def patch_source(rel, old, new):
+    path = ROOT / rel
+    source = path.read_text(encoding="utf-8")
+    if old in source:
+        source = source.replace(old, new, 1)
+    elif new not in source:
+        raise SystemExit(f"Compile-fix anchor missing in {rel}: {old}")
+    path.write_text(source, encoding="utf-8")
+
+patch_source(
+    "src/main/java/dev/echomate/task/Work.java",
+    """    public void stop() {
+        if (mate.level() instanceof ServerLevel level) clearBreaking(level);""",
+    """    private void clearBreaking(ServerLevel level) {
+        if (breaking != null) {
+            level.destroyBlockProgress(mate.getId(), breaking, -1);
+            breaking = null;
+        }
+        progress = 0.0F;
+    }
+
+    public void stop() {
+        if (mate.level() instanceof ServerLevel level) clearBreaking(level);""",
+)
+patch_source(
+    "src/main/java/dev/echomate/task/GatherTask.java",
+    "Comparator.comparingInt(BlockPos::getY)",
+    "Comparator.comparingInt((BlockPos p) -> p.getY())",
+)
+patch_source(
+    "src/main/java/dev/echomate/task/BuildTask.java",
+    "part.mat().test(placed)",
+    "part.mat().test.test(placed)",
+)
+
 def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
