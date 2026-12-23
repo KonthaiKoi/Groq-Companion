@@ -62,6 +62,9 @@ assert 'tag.putBoolean("AutoJoin", true)' in data
 assert "PENDING.put(player.getUUID()" in manager and "server.getTickCount() + 60" in manager
 assert 'cell(8, y, t("set.autojoin")' in screen
 assert "navigation.shouldRecomputePath(owner.blockPosition())" in follow
+assert "private void clearBreaking(ServerLevel level)" in work
+assert "Comparator.comparingInt((BlockPos p) -> p.getY())" in gather
+assert "part.mat().test.test(placed)" in build_task
 
 java_files = list((ROOT / "src/main/java").rglob("*.java"))
 assert len(java_files) >= 30, f"Unexpectedly small Java source tree: {len(java_files)}"
