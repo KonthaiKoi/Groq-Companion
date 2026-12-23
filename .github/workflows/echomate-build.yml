@@ -21,7 +21,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Restore EchoMate project from verified source payload
+      - name: Restore EchoMate project from source payload
         shell: bash
         run: |
           set -euo pipefail
@@ -33,6 +33,54 @@ jobs:
           test -f EchoMate/settings.gradle
           test -d EchoMate/src/main/java
           test -d EchoMate/src/main/resources
+
+      - name: Apply Minecraft 1.20.1 API compile fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def replace_once(path: Path, old: str, new: str) -> None:
+              text = path.read_text(encoding="utf-8")
+              if old in text:
+                  text = text.replace(old, new, 1)
+              elif new not in text:
+                  raise SystemExit(f"Expected source pattern missing in {path}: {old}")
+              path.write_text(text, encoding="utf-8")
+
+          root = Path("EchoMate")
+          replace_once(
+              root / "src/main/java/dev/echomate/task/CaravanTask.java",
+              "import net.minecraft.world.entity.animal.TamableAnimal;",
+              "import net.minecraft.world.entity.TamableAnimal;",
+          )
+          fishing = root / "src/main/java/dev/echomate/task/FishingTask.java"
+          replace_once(
+              fishing,
+              "import net.minecraft.world.level.storage.loot.LootContext;",
+              "import net.minecraft.world.level.storage.loot.LootParams;",
+          )
+          replace_once(
+              fishing,
+              """        LootContext context = new LootContext.Builder(level)
+                  .withParameter(LootContextParams.ORIGIN, mate.position())
+                  .withParameter(LootContextParams.TOOL, rod.copy())
+                  .withLuck(EnchantmentHelper.getFishingLuckBonus(rod))
+                  .create(LootContextParamSets.FISHING);
+          List<ItemStack> caught = table.getRandomItems(context);""",
+              """        LootParams params = new LootParams.Builder(level)
+                  .withParameter(LootContextParams.ORIGIN, mate.position())
+                  .withParameter(LootContextParams.TOOL, rod.copy())
+                  .withLuck(EnchantmentHelper.getFishingLuckBonus(rod))
+                  .create(LootContextParamSets.FISHING);
+          List<ItemStack> caught = table.getRandomItems(params);""",
+          )
+          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.4.1'")
+          mods = root / "src/main/resources/META-INF/mods.toml"
+          replace_once(mods, 'version="0.4.0"', 'version="0.4.1"')
+          print("Applied/verified 1.20.1 API fixes; project version 0.4.1")
+          PY
 
       - name: Verify project metadata and localization
         shell: bash
@@ -49,8 +97,9 @@ jobs:
           assert len(java_files) >= 30, f"unexpectedly small source tree: {len(java_files)} Java files"
           build = (root / "build.gradle").read_text(encoding="utf-8")
           assert "1.20.1" in build and "47.3.0" in build and "JavaLanguageVersion.of(17)" in build
+          assert "version = '0.4.1'" in build
           mods = (root / "src/main/resources/META-INF/mods.toml").read_text(encoding="utf-8")
-          assert 'modId="echomate"' in mods
+          assert 'modId="echomate"' in mods and 'version="0.4.1"' in mods
           print(f"Pre-build verification passed: {len(java_files)} Java files, {len(en)} matched localization keys")
           PY
 
@@ -73,15 +122,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s EchoMate/build/libs/echomate-1.20.1-0.4.0.jar
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.4.0.jar | grep -q 'dev/echomate/EchoMate.class'
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.4.0.jar | grep -q 'assets/echomate/lang/th_th.json'
-          ls -lh EchoMate/build/libs/echomate-1.20.1-0.4.0.jar
+          test -s EchoMate/build/libs/echomate-1.20.1-0.4.1.jar
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.4.1.jar | grep -q 'dev/echomate/EchoMate.class'
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.4.1.jar | grep -q 'assets/echomate/lang/th_th.json'
+          ls -lh EchoMate/build/libs/echomate-1.20.1-0.4.1.jar
 
       - name: Upload compiled mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: echomate-forge-1.20.1-0.4.0
-          path: EchoMate/build/libs/echomate-1.20.1-0.4.0.jar
+          name: echomate-forge-1.20.1-0.4.1
+          path: EchoMate/build/libs/echomate-1.20.1-0.4.1.jar
           if-no-files-found: error
           retention-days: 30
