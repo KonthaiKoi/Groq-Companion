@@ -72,9 +72,9 @@ jobs:
               "List<ItemStack> caught = table.getRandomItems(context);",
               "List<ItemStack> caught = table.getRandomItems(params);",
           )
-          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.6.0'")
+          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.5.0'")
           mods = root / "src/main/resources/META-INF/mods.toml"
-          replace_once(mods, 'version="0.4.0"', 'version="0.6.0"')
+          replace_once(mods, 'version="0.4.0"', 'version="0.5.0"')
           print("Applied/verified 1.20.1 API fixes; project version 0.5.0")
           PY
 
