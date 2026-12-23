@@ -103,6 +103,11 @@ patch("src/main/java/dev/echomate/task/GatherTask.java",
     }
 }""")
 
+patch("src/main/java/dev/echomate/entity/CompanionEntity.java",
+"""import net.minecraft.world.InteractionHand;""",
+"""import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;""")
+
 # Player-like hunger starvation; beneficial modded food is allowed, harmful-effect food is skipped.
 patch("src/main/java/dev/echomate/entity/CompanionEntity.java",
 """        if (stuckSeconds >= 5) {
