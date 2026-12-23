@@ -7,6 +7,7 @@ on:
       - '.source/echomate/**'
       - 'EchoMate/**'
       - '.github/workflows/echomate-build.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
 
 permissions:
