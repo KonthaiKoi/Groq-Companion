@@ -58,6 +58,11 @@ jobs:
           fishing = root / "src/main/java/dev/echomate/task/FishingTask.java"
           replace_once(
               fishing,
+              "import net.minecraft.world.level.storage.loot.LootContext;",
+              "import net.minecraft.world.level.storage.loot.LootParams;",
+          )
+          replace_once(
+              fishing,
               "LootContext context = new LootContext.Builder(level)",
               "LootParams params = new LootParams.Builder(level)",
           )
