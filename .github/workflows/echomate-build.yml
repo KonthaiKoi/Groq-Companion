@@ -72,20 +72,24 @@ jobs:
               "List<ItemStack> caught = table.getRandomItems(context);",
               "List<ItemStack> caught = table.getRandomItems(params);",
           )
-          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.5.0'")
+          replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.6.0'")
           mods = root / "src/main/resources/META-INF/mods.toml"
-          replace_once(mods, 'version="0.4.0"', 'version="0.5.0"')
+          replace_once(mods, 'version="0.4.0"', 'version="0.6.0"')
           print("Applied/verified 1.20.1 API fixes; project version 0.5.0")
           PY
 
-      - name: Apply EchoMate 0.5.0 smart companion upgrades
+      - name: Apply EchoMate 0.5.0 compatibility base
         shell: bash
         run: python3 .github/scripts/echomate-0.5.0-upgrade.py
+
+      - name: Apply EchoMate 0.6.0 reliability upgrades
+        shell: bash
+        run: python3 .github/scripts/echomate-0.6.0-quality.py
 
       - name: Upload patched source snapshot for review
         uses: actions/upload-artifact@v4
         with:
-          name: echomate-0.5.0-source
+          name: echomate-0.6.0-source
           path: EchoMate/
           if-no-files-found: error
           retention-days: 14
@@ -130,7 +134,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
+          test -s EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
           jar tf EchoMate/build/libs/echomate-1.20.1-0.5.0.jar | grep -q 'dev/echomate/EchoMate.class'
           jar tf EchoMate/build/libs/echomate-1.20.1-0.5.0.jar | grep -q 'assets/echomate/lang/th_th.json'
           ls -lh EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
@@ -138,7 +142,7 @@ jobs:
       - name: Upload compiled mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: echomate-forge-1.20.1-0.5.0
+          name: echomate-forge-1.20.1-0.6.0
           path: EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
           if-no-files-found: error
           retention-days: 30
