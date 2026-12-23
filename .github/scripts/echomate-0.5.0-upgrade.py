@@ -360,4 +360,75 @@ for file, values in {
 
 patch("build.gradle", "version = '0.4.1'", "version = '0.5.0'")
 patch("src/main/resources/META-INF/mods.toml", 'version="0.4.1"', 'version="0.5.0"')
+
+# Make the mod discoverable in-game: /mate and the explicit /echomate alias.
+patch("src/main/java/dev/echomate/MateCommands.java",
+"""    @SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        var root = Commands.literal("mate")""",
+"""    @SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(buildRoot("mate"));
+        event.getDispatcher().register(buildRoot("echomate"));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildRoot(String rootName) {
+        var root = Commands.literal(rootName)
+                .executes(c -> help(c))
+                .then(Commands.literal("help").executes(c -> help(c)))""")
+patch("src/main/java/dev/echomate/MateCommands.java",
+"""        event.getDispatcher().register(root.then(mode));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> simple""",
+"""        return root.then(mode);
+    }
+
+    private static int help(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        p.sendSystemMessage(Component.literal("EchoMate commands:"));
+        p.sendSystemMessage(Component.literal("/echomate join  - summon your companion"));
+        p.sendSystemMessage(Component.literal("/echomate gui  - open the control panel"));
+        p.sendSystemMessage(Component.literal("/echomate status  - show companion status"));
+        p.sendSystemMessage(Component.literal("/echomate mode follow|stay|wander|guard"));
+        p.sendSystemMessage(Component.literal("/echomate task <task>  - start a listed task"));
+        p.sendSystemMessage(Component.literal("/echomate queue list|pause|resume|clear"));
+        p.sendSystemMessage(Component.literal("/echomate leave  - dismiss your companion"));
+        p.sendSystemMessage(Component.literal("Tip: right-click your companion with an empty hand to open the panel."));
+        return 1;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> simple""")
+# Add a concise, actionable quick-start guide to the packaged README.
+p = ROOT / "README.md"
+readme = p.read_text(encoding="utf-8")
+quick = """## วิธีเริ่มเล่น (Quick Start)
+
+1. เข้าโลก Minecraft ด้วย Forge 1.20.1 (Forge 47.3.0) และติดตั้งมอด EchoMate ในโฟลเดอร์ mods
+2. เข้าโลกแล้วพิมพ์ /echomate join เพื่อเรียกคู่หู (คำสั่งเดิม /mate join ใช้ได้เหมือนกัน)
+3. คลิกขวาที่ตัวคู่หูด้วยมือเปล่าเพื่อเปิดหน้าต่างควบคุม หรือพิมพ์ /echomate gui
+4. ถ้าต้องการดูคำสั่งทั้งหมด พิมพ์ /echomate help
+5. กด Shift + คลิกขวาขณะถือไอเทม เพื่อใส่ไอเทมลงกระเป๋าคู่หู
+6. ใช้แท็บในหน้าต่างเพื่อเลือกโหมด งาน กระเป๋า คิวงาน และการตั้งค่า AI
+
+คำสั่งพื้นฐาน:
+- /echomate join — เรียกคู่หู
+- /echomate gui — เปิดหน้าต่างควบคุม
+- /echomate status — ดูสถานะคู่หู
+- /echomate mode follow — ให้ติดตาม
+- /echomate mode stay — ให้รออยู่กับที่
+- /echomate mode wander — ให้เดินสำรวจ
+- /echomate mode guard — ตั้งโหมดเฝ้าพื้นที่
+- /echomate queue list — ดูคิวงาน
+- /echomate queue pause และ /echomate queue resume — หยุด/ทำคิวต่อ
+- /echomate leave — เรียกคู่หูออกจากโลก
+
+หมายเหตุ: คำสั่งต้องพิมพ์ในแชตของโลกที่ติดตั้งมอด และผู้เล่นต้องมีสิทธิ์ใช้คำสั่งในเซิร์ฟเวอร์นั้น
+
+"""
+if "## วิธีเริ่มเล่น (Quick Start)" not in readme:
+    idx = readme.find("\n")
+    readme = readme[:idx+1] + "\n" + quick + readme[idx+1:]
+p.write_text(readme, encoding="utf-8")
+
 print("EchoMate 0.5.0 gameplay upgrades applied")
