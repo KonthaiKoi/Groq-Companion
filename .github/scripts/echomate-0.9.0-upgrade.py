@@ -26,3 +26,23 @@ record_src = record_src.replace(
     'case "explorer" -> values = new boolean[]{true, true, true, true, false, true, true, true, true};',
     'case "explorer" -> values = new boolean[]{true, true, true, true, false, false, true, true, true};')
 record_file.write_text(record_src, encoding="utf-8")
+
+# Apply profile changes to the entity source (the settings live there, not in SavedData).
+entity_file = Path("EchoMate/src/main/java/dev/echomate/entity/CompanionEntity.java")
+entity_src = entity_file.read_text(encoding="utf-8")
+entity_src = entity_src.replace(
+    'case "farmer" -> values = new boolean[]{true, true, true, false, false, true, true, false, false};',
+    'case "farmer" -> values = new boolean[]{true, true, true, false, false, false, true, false, false};')
+entity_src = entity_src.replace(
+    'case "builder" -> values = new boolean[]{true, true, true, true, false, true, false, true, false};',
+    'case "builder" -> values = new boolean[]{true, true, true, true, false, false, false, true, false};')
+entity_src = entity_src.replace(
+    'case "explorer" -> values = new boolean[]{true, true, true, true, false, true, true, true, true};',
+    'case "explorer" -> values = new boolean[]{true, true, true, true, false, false, true, true, true};')
+if 'case "farmer" -> values = new boolean[]{true, true, true, false, false, false, true, false, false};' not in entity_src:
+    raise SystemExit("Farmer preset safe defaults were not applied")
+if 'case "builder" -> values = new boolean[]{true, true, true, true, false, false, false, true, false};' not in entity_src:
+    raise SystemExit("Builder preset safe defaults were not applied")
+if 'case "explorer" -> values = new boolean[]{true, true, true, true, false, false, true, true, true};' not in entity_src:
+    raise SystemExit("Explorer preset safe defaults were not applied")
+entity_file.write_text(entity_src, encoding="utf-8")
