@@ -135,14 +135,14 @@ jobs:
         run: |
           set -euo pipefail
           test -s EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.5.0.jar | grep -q 'dev/echomate/EchoMate.class'
-          jar tf EchoMate/build/libs/echomate-1.20.1-0.5.0.jar | grep -q 'assets/echomate/lang/th_th.json'
-          ls -lh EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.6.0.jar | grep -q 'dev/echomate/EchoMate.class'
+          jar tf EchoMate/build/libs/echomate-1.20.1-0.6.0.jar | grep -q 'assets/echomate/lang/th_th.json'
+          ls -lh EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
 
       - name: Upload compiled mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: echomate-forge-1.20.1-0.6.0
-          path: EchoMate/build/libs/echomate-1.20.1-0.5.0.jar
+          path: EchoMate/build/libs/echomate-1.20.1-0.6.0.jar
           if-no-files-found: error
           retention-days: 30
