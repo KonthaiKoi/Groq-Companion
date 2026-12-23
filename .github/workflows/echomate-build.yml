@@ -1,4 +1,4 @@
-name: Build EchoMate (Forge 1.20.1)
+name: Build EchoMate (Forge 1.20.1) # 0.9.0 waypoint and profile validation
 
 on:
   push:
