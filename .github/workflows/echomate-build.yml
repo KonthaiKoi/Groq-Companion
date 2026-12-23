@@ -109,9 +109,9 @@ jobs:
           assert len(java_files) >= 30, f"unexpectedly small source tree: {len(java_files)} Java files"
           build = (root / "build.gradle").read_text(encoding="utf-8")
           assert "1.20.1" in build and "47.3.0" in build and "JavaLanguageVersion.of(17)" in build
-          assert "version = '0.5.0'" in build
+          assert "version = '0.6.0'" in build
           mods = (root / "src/main/resources/META-INF/mods.toml").read_text(encoding="utf-8")
-          assert 'modId="echomate"' in mods and 'version="0.5.0"' in mods
+          assert 'modId="echomate"' in mods and 'version="0.6.0"' in mods
           print(f"Pre-build verification passed: {len(java_files)} Java files, {len(en)} matched localization keys")
           PY
 
