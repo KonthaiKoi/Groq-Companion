@@ -1,0 +1,45 @@
+name: Build EchoMate (Forge 1.20.1)
+
+on:
+  push:
+    branches: [main, master, echomate-integration]
+    paths:
+      - 'EchoMate/**'
+      - '.github/workflows/echomate-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: EchoMate
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source tree
+        run: |
+          test -f build.gradle
+          test -f settings.gradle
+          test -d src/main/java
+          test -d src/main/resources
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build mod
+        run: gradle build --no-daemon --stacktrace
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: echomate-forge-1.20.1
+          path: |
+            EchoMate/build/libs/*.jar
+            !EchoMate/build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 14
