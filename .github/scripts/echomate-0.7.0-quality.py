@@ -31,6 +31,28 @@ with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
         target.write_bytes(source.read())
 
 
+# Keep bundled documentation aligned with the current build and test plan.
+def replace_once(rel: str, old: str, new: str) -> None:
+    path = ROOT / rel
+    content = path.read_text(encoding="utf-8")
+    if old in content:
+        content = content.replace(old, new, 1)
+    elif new not in content:
+        raise SystemExit(f"Documentation anchor missing in {rel}: {old[:80]}")
+    path.write_text(content, encoding="utf-8")
+
+replace_once(
+    "README.md",
+    "ต้องใช้ **JDK 17** และ Gradle 8.8 (หรือให้ GitHub Actions ใช้ workflow ใน `.github/workflows/build.yml`) จากโฟลเดอร์โปรเจกต์สั่ง `gradle build`.\n\n**สถานะตรวจสอบ 0.4.0:** ตรวจโครงสร้างซอร์ส, JSON ภาษา, metadata, การอ้างอิงไฟล์ และแพ็กเกจ ZIP ได้ในสภาพแวดล้อมนี้แล้ว แต่ยังยืนยันการคอมไพล์ Forge หรือการเล่นจริงไม่ได้ เพราะไม่มี Gradle/Gradle Wrapper ติดตั้งอยู่ และดาวน์โหลด Gradle/dependencies ไม่สำเร็จ จึงยังห้ามถือว่า JAR ผ่าน build จนกว่า GitHub Actions หรือ `gradle build` บนเครื่องที่มี JDK 17/Gradle 8.8 จะสำเร็จ",
+    "ต้องใช้ **JDK 17** และ Gradle 8.8 (หรือให้ GitHub Actions ใช้ workflow ใน `.github/workflows/echomate-build.yml`) จากโฟลเดอร์โปรเจกต์สั่ง `gradle build`.\n\n**สถานะตรวจสอบ 0.7.0:** GitHub Actions run #20 ผ่าน source checks, Java compile, Forge reobfuscation และตรวจไฟล์ JAR แล้ว ([ดูผล Build](https://github.com/KonthaiKoi/Groq-Companion/actions/runs/51300261715)) อย่างไรก็ตาม ยังไม่ได้ทดสอบเล่นใน Minecraft client จริง จึงต้องทำ manual test ตาม `docs/TEST_PLAN_TH.md` ก่อนถือว่าพฤติกรรม runtime ผ่าน",
+)
+replace_once(
+    "docs/TEST_PLAN_TH.md",
+    "7. ทำกระเป๋าให้เต็มหรือวางของตกในตำแหน่งที่เข้าถึงไม่ได้: ต้องรายงานล้มเหลวชัดเจน ไม่บอกว่าสำเร็จ",
+    "9. ทำกระเป๋าให้เต็มหรือวางของตกในตำแหน่งที่เข้าถึงไม่ได้: ต้องรายงานล้มเหลวชัดเจน ไม่บอกว่าสำเร็จ",
+)
+
+
 def read(rel: str) -> str:
     return (ROOT / rel).read_text(encoding="utf-8")
 
