@@ -26,6 +26,24 @@ jobs:
           tar -xJf /tmp/groqcompanion-source.tar.xz
           test -f groqcompanion/build.gradle
 
+      - name: Patch Java variable name collision
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path("groqcompanion/src/main/java/dev/groqcompanion/Net.java")
+          code = source.read_text(encoding="utf-8")
+          old = 'String[] p = m.arg.split(":", 2);'
+          new = 'String[] itemParts = m.arg.split(":", 2);'
+          if old not in code:
+              raise SystemExit(f"Expected compiler-error declaration not found in {source}")
+          code = code.replace(old, new, 1)
+          code = code.replace("p[0]", "itemParts[0]").replace("p[1]", "itemParts[1]")
+          source.write_text(code, encoding="utf-8")
+          PY
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
