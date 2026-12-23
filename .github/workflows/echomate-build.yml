@@ -56,26 +56,33 @@ jobs:
               "import net.minecraft.world.entity.TamableAnimal;",
           )
           fishing = root / "src/main/java/dev/echomate/task/FishingTask.java"
-          replace_once(
-              fishing,
-              "import net.minecraft.world.level.storage.loot.LootContext;",
-              "import net.minecraft.world.level.storage.loot.LootParams;",
+          import re
+          fishing_text = fishing.read_text(encoding="utf-8")
+          if "import net.minecraft.world.level.storage.loot.LootContext;" in fishing_text:
+              fishing_text = fishing_text.replace(
+                  "import net.minecraft.world.level.storage.loot.LootContext;",
+                  "import net.minecraft.world.level.storage.loot.LootParams;",
+                  1,
+              )
+          pattern = re.compile(
+              r"LootContext context = new LootContext\\.Builder\\(level\\)\\s*"
+              r"\\.withParameter\\(LootContextParams\\.ORIGIN, mate\\.position\\(\\)\\)\\s*"
+              r"\\.withParameter\\(LootContextParams\\.TOOL, rod\\.copy\\(\\)\\)\\s*"
+              r"\\.withLuck\\(EnchantmentHelper\\.getFishingLuckBonus\\(rod\\)\\)\\s*"
+              r"\\.create\\(LootContextParamSets\\.FISHING\\);\\s*"
+              r"List<ItemStack> caught = table\\.getRandomItems\\(context\\);",
+              re.MULTILINE,
           )
-          replace_once(
-              fishing,
-              """        LootContext context = new LootContext.Builder(level)
+          replacement = """LootParams params = new LootParams.Builder(level)
                   .withParameter(LootContextParams.ORIGIN, mate.position())
                   .withParameter(LootContextParams.TOOL, rod.copy())
                   .withLuck(EnchantmentHelper.getFishingLuckBonus(rod))
                   .create(LootContextParamSets.FISHING);
-          List<ItemStack> caught = table.getRandomItems(context);""",
-              """        LootParams params = new LootParams.Builder(level)
-                  .withParameter(LootContextParams.ORIGIN, mate.position())
-                  .withParameter(LootContextParams.TOOL, rod.copy())
-                  .withLuck(EnchantmentHelper.getFishingLuckBonus(rod))
-                  .create(LootContextParamSets.FISHING);
-          List<ItemStack> caught = table.getRandomItems(params);""",
-          )
+          List<ItemStack> caught = table.getRandomItems(params);"""
+          fishing_text, count = pattern.subn(replacement, fishing_text, count=1)
+          if count == 0 and "table.getRandomItems(params)" not in fishing_text:
+              raise SystemExit(f"Could not update fishing loot API in {fishing}")
+          fishing.write_text(fishing_text, encoding="utf-8")
           replace_once(root / "build.gradle", "version = '0.4.0'", "version = '0.4.1'")
           mods = root / "src/main/resources/META-INF/mods.toml"
           replace_once(mods, 'version="0.4.0"', 'version="0.4.1"')
